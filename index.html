@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>SocialBook</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+<script>
+tailwind.config={theme:{extend:{colors:{fbblue:'#1877F2',fbgreen:'#42B72A',fblight:'#F0F2F5',fbdark:'#050505',fbgray:'#65676B'},fontFamily:{sans:['Segoe UI','sans-serif']}}}};
+</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-fblight font-sans text-fbdark">
+
+<!-- Auth -->
+<div id="authArea" class="min-h-screen flex items-center justify-center px-4">
+  <div id="signinPage" class="auth-card">
+    <div class="text-center mb-6">
+      <h1 class="text-fbblue text-5xl font-bold">socialbook</h1>
+      <p class="text-fbgray mt-2">Connect with friends</p>
+    </div>
+    <div class="bg-white p-6 rounded-xl shadow-lg">
+      <input id="siMob" type="tel" placeholder="Mobile Number" class="w-full px-4 py-3 border rounded-lg mb-3 focus:ring-2 focus:ring-fbblue focus:outline-none">
+      <input id="siPass" type="password" placeholder="Password" class="w-full px-4 py-3 border rounded-lg mb-4 focus:ring-2 focus:ring-fbblue focus:outline-none">
+      <button onclick="signIn()" class="w-full bg-fbblue text-white py-3 rounded-lg hover:bg-blue-700 text-lg">Sign In</button>
+      <p class="text-center text-sm text-fbgray mt-4"><a class="text-fbblue hover:underline">Forgot?</a></p><hr class="my-5">
+      <button onclick="showAuth('signup')" class="w-full bg-fbgreen text-white py-3 rounded-lg hover:bg-green-800 text-lg">Create New Account</button>
+    </div>
+  </div>
+  <div id="signupPage" class="auth-card hidden">
+    <div class="text-center mb-6">
+      <h1 class="text-fbblue text-5xl font-bold">socialbook</h1>
+      <p class="text-fbgray mt-2">Sign up with mobile</p>
+    </div>
+    <div class="bg-white p-6 rounded-xl shadow-lg">
+      <div class="grid grid-cols-2 gap-3 mb-3">
+        <input id="suFirst" placeholder="First" class="col-span-1 px-4 py-3 border rounded-lg focus:ring-2 focus:ring-fbblue focus:outline-none">
+        <input id="suLast" placeholder="Last" class="col-span-1 px-4 py-3 border rounded-lg focus:ring-2 focus:ring-fbblue focus:outline-none">
+      </div>
+      <input id="suMob" type="tel" placeholder="Mobile (+63...)" class="w-full px-4 py-3 border rounded-lg mb-3 focus:ring-2 focus:ring-fbblue focus:outline-none">
+      <input id="suPass" placeholder="Password" class="w-full px-4 py-3 border rounded-lg mb-3 focus:ring-2 focus:ring-fbblue focus:outline-none">
+      <button onclick="sendCode()" class="w-full bg-fbblue text-white py-2 rounded-lg hover:bg-blue-700 mb-2">Send Verification Code</button>
+      <input id="suCode" placeholder="4‑digit code" class="w-full px-4 py-3 border rounded-lg mb-3 focus:ring-2 focus:ring-fbblue focus:outline-none hidden">
+      <button id="regBtn" onclick="signUp()" class="w-full bg-fbgreen text-white py-3 rounded-lg hover:bg-green-800 text-lg hidden">Finish Sign Up</button>
+      <p class="text-center text-sm text-fbgray mt-4">Have account? <a onclick="showAuth('signin')" class="text-fbblue hover:underline cursor-pointer">Log in</a></p>
+    </div>
+  </div>
+</div>
+
+<!-- Main App -->
+<div id="mainApp" class="hidden">
+<nav class="sticky top-0 z-50 bg-white shadow-sm px-4 py-2">
+  <div class="max-w-7xl mx-auto flex items-center justify-between">
+    <div class="flex items-center gap-4">
+      <h1 class="text-fbblue text-3xl font-bold cursor-pointer" onclick="showPage('home')">socialbook</h1>
+      <div class="hidden md:block relative">
+        <input placeholder="Search" class="bg-fblight rounded-full py-2 px-4 pl-10 w-60 focus:outline-none focus:ring-2 focus:ring-fbblue">
+        <i class="fa fa-search absolute left-3 top-1/2 -translate-y-1/2 text-fbgray"></i>
+      </div>
+    </div>
+    <div class="hidden md:flex gap-4">
+      <a class="nav-link active-link px-4 py-4 text-xl" data-page="home"><i class="fa fa-home"></i></a>
+      <a class="nav-link px-4 py-4 text-xl text-fbgray" data-page="reels"><i class="fa fa-play-circle"></i></a>
+      <a class="nav-link px-4 py-4 text-xl text-fbgray" data-page="friends"><i class="fa fa-users"></i></a>
+      <a class="nav-link px-4 py-4 text-xl text-fbgray" data-page="messenger"><i class="fa fa-comment"></i></a>
+      <a class="nav-link px-4 py-4 text-xl text-fbgray" data-page="saved"><i class="fa fa-bookmark"></i></a>
+    </div>
+    <div class="flex gap-3 items-center relative">
+      <button class="bg-fblight hover:bg-gray-300 w-9 h-9 rounded-full flex items-center justify-center"><i class="fa fa-th-large"></i></button>
+      <button class="bg-fblight hover:bg-gray-300 w-9 h-9 rounded-full flex items-center justify-center"><i class="fa fa-bell"></i></button>
+      <img id="navAvatar" src="https://i.pravatar.cc/150?img=12" class="w-9 h-9 rounded-full cursor-pointer" onclick="toggleDropdown()">
+      <div id="profMenu" class="dropdown absolute top-full right-0 mt-2 w-56 bg-white rounded-lg shadow-lg p-2 z-10">
+        <a onclick="showPage('profile');toggleDropdown()" class="block px-3 py-2 rounded-lg hover:bg-gray-200"><i class="fa fa-user-circle mr-2"></i>Profile</a>
+        <a onclick="showPage('settings');toggleDropdown()" class="block px-3 py-2 rounded-lg hover:bg-gray-200"><i class="fa fa-cog mr-2"></i>Settings</a>
+        <a onclick="showPage('editbio');toggleDropdown()" class="block px-3 py-2 rounded-lg hover:bg-gray-200"><i class="fa fa-pencil mr-2"></i>Edit Bio</a><hr class="my-1">
+        <a onclick="signOut()" class="block px-3 py-2 rounded-lg hover:bg-gray-200 text-red-600"><i class="fa fa-sign-out mr-2"></i>Log Out</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<main class="max-w-7xl mx-auto px-2 py-3">
+<section id="home" class="page active">
+  <div class="grid md:grid-cols-4 gap-4">
+    <aside class="hidden md:block col-span-1 space-y-1 h-[calc(100vh-4rem)] overflow-y-auto scroll-hide pr-2">
+      <a onclick="showPage('profile')" class="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-gray-200"><img id="sideAvatar" src="https://i.pravatar.cc/150?img=12" class="w-9 h-9 rounded-full"><span id="sideName" class="font-medium">User</span></a>
+      <a onclick="showPage('friends')" class="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-gray-200"><i class="fa fa-users text-fbblue text-xl"></i><span>Friends</span></a>
+      <a onclick="showPage('reels')" class="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-gray-200"><i class="fa fa-video-camera text-fbblue text-xl"></i><span>Reels</span></a>
+      <a onclick="showPage('saved')" class="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-gray-200"><i class="fa fa-bookmark text-fbblue text-xl"></i><span>Saved</span></a>
+      <a class="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-gray-200"><i class="fa fa-map-marker text-fbblue text-xl"></i><span>Location</span></a>
+      <a class="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-gray-200"><i class="fa fa-broadcast-tower text-fbblue text-xl"></i><span>Live Videos</span></a>
+      <a onclick="showPage('settings')" class="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-gray-200"><i class="fa fa-cog text-fbblue text-xl"></i><span>Settings</span></a>
+    </aside>
+    <div class="md:col-span-2 space-y-4">
+      <div class="bg-white rounded-xl shadow p-4">
+        <div class="flex items-center gap-3"><img id="posterAvatar" src="https://i.pravatar.cc/150?img=12" class="w-10 h-10 rounded-full"><input id="postInput" placeholder="What's on your mind?" class="bg-fblight rounded-full px-4 py-3 flex-1 focus:outline-none hover:bg-gray-200"></div><hr class="my-3">
+        <div class="flex justify-around">
+          <button class="flex items-center gap-2 text-red-500 hover:bg-gray-100 px-4 py-2 rounded-lg"><i class="fa fa-video-camera"></i><span class="hidden sm:inline">Live</span></button>
+          <button class="flex items-center gap-2 text-green-500 hover:bg-gray-100 px-4 py-2 rounded-lg"><i class="fa fa-file-image-o"></i><span class="hidden sm:inline">Photo/Video</span></button>
+          <button class="flex items-center gap-2 text-yellow-600 hover:bg-gray-100 px-4 py-2 rounded-lg"><i class="fa fa-smile-o"></i><span class="hidden sm:inline">Feeling</span></button>
+          <button class="flex items-center gap-2 text-blue-500 hover:bg-gray-100 px-4 py-2 rounded-lg"><i class="fa fa-map-marker"></i><span class="hidden sm:inline">Location</span></button>
+        </div>
+      </div>
+      <div id="postsContainer">
+        <div class="bg-white rounded-xl shadow overflow-hidden">
+          <div class="p-4 flex justify-between items-start"><div class="flex gap-3"><img src="https://i.pravatar.cc/150?img=5" class="w-10 h-10 rounded-full"><div><h4 class="font-semibold">Sarah</h4><p class="text-xs text-fbgray">2h · <i class="fa fa-globe"></i></p></div></div><button class="text-fbgray"><i class="fa fa-ellipsis-h"></i></button></div>
+          <p class="px-4 pb-2">Sunset 🌅</p><img src="https://picsum.photos/id/1019/800/500" class="w-full">
+          <div class="px-4 py-2 flex justify-between text-sm text-fbgray border-b"><span>128 Likes</span><span>24 Comments · 5 Shares</span></div>
+          <div class="px-2 py-1 flex justify-around">
+            <button class="likeBtn flex items-center gap-2 px-4 py-2 rounded-lg hover:bg-gray-100 text-fbgray"><i class="fa fa-thumbs-o-up"></i> Like</button>
+            <button class="flex items-center gap-2 px-4 py-2 rounded-lg hover:bg-gray-100 text-fbgray"><i class="fa fa-comment-o"></i> Comment</button>
+            <button class="flex items-center gap-2 px-4 py-2 rounded-lg hover:bg-gray-100 text-fbgray"><i class="fa fa-share"></i> Share</button>
+            <button class="saveBtn flex items-center gap-2 px-4 py-2 rounded-lg hover:bg-gray-100 text-fbgray"><i class="fa fa-bookmark-o"></i> Save</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <aside class="hidden md:block col-span-1 space-y-4 h-[calc(100vh-4rem)] overflow-y-auto scroll-hide pl-2">
+      <h4 class="text-fbgray font-semibold mb-2">Contacts</h4>
+      <a onclick="showPage('messenger')" class="flex items-center gap-3 py-2 rounded-lg hover:bg-gray-200"><img src="https://i.pravatar.cc/150?img=20" class="w-9 h-9 rounded-full"><span>Anna</span></a>
+    </aside>
+  </div>
+</section>
+
+<section id="reels" class="page"><div class="max-w-md mx-auto"><h2 class="text-xl font-bold mb-4 text-center">Reels</h2><div class="bg-black rounded-xl aspect-[9/16] flex items-center justify-center text-white relative overflow-hidden"><img src="https://picsum.photos/id/1039/400/700" class="w-full h-full object-cover opacity-90"><div class="absolute bottom-4 left-4 right-4"><p class="font-semibold">Travel vibes ✨</p></div></div></div></section>
+
+<section id="profile" class="page">
+  <div class="bg-white rounded-xl shadow overflow-hidden">
+    <div class="h-44 bg-cover bg-center" style="background-image:url('https://picsum.photos/id/1031/1200/400')"></div>
+    <div class="px-6 pb-4 -mt-16 relative">
+      <div class="relative inline-block">
+        <img id="profileAvatar" src="https://i.pravatar.cc/150?img=12" class="w-28 h-28 rounded-full border-4 border-white">
+        <label class="absolute bottom-0 right-0 bg-fbblue text-white w-8 h-8 rounded-full flex items-center justify-center cursor-pointer hover:bg-blue-700"><i class="fa fa-camera"></i><input type="file" accept="image/*" class="hidden" onchange="changeAvatar(event)"></label>
+      </div>
+      <div class="md:flex md:items-end md:justify-between mt-2"><div><h2 id="profileName" class="text-2xl font-bold">User</h2><p class="text-fbgray">📍 Manila, Philippines · 287 friends</p></div><div class="mt-2 flex gap-2">
+        <button onclick="showPage('editbio')" class="bg-fblight px-4 py-2 rounded-lg hover:bg-gray-300"><i class="fa fa-pencil"></i> Edit Profile</button>
+        <button onclick="showPage('messenger')" class="bg-fblight px-4 py-2 rounded-lg hover:bg-gray-300"><i class="fa fa-comment"></i> Message</button>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<section id="editbio" class="page"><div class="max-w-lg mx-auto bg-white rounded-xl shadow p-6"><h2 class="text-xl font-bold mb-4">Edit Bio</h2><textarea id="bioText" class="w-full border rounded-lg p-3 mb-3 focus:ring-2 focus:ring-fbblue focus:outline-none" placeholder="Write something about yourself..."></textarea><input id="locText" class="w-full border rounded-lg p-3 mb-3 focus:ring-2 focus:ring-fbblue focus:outline-none" placeholder="Location"><button onclick="saveBio()" class="w-full bg-fbblue text-white py-2 rounded-lg hover:bg-blue-700">Save Changes</button></div></section>
+
+<section id="friends" class="page">
+  <div class="grid md:grid-cols-4 gap-4">
+    <aside class="md:col-span-1 bg-white rounded-xl shadow p-4"><h3 class="font-bold mb-3">Friends</h3><a class="block py-2 rounded-lg hover:bg-gray-200">Requests <span class="text-fbblue">12</span></a><a class="block py-2 rounded-lg hover:bg-gray-200">Suggestions</a><a class="block py-2 rounded-lg hover:bg-gray-200">All Friends</a></aside>
+    <div class="md:col-span-3"><h2 class="text-xl font-bold mb-4">All Friends</h2><div class="grid grid-cols-2 sm:grid-cols-3 gap-4"><div class="bg-white rounded-xl shadow p-3 text-center"><img src="https://i.pravatar.cc/150?img=20" class="w-16 h-16 rounded-full mx-auto mb-2"><h4>Anna</h4><button onclick="showPage('messenger')" class="mt-2 w-full bg-fblight py-1 rounded-lg text-sm hover:bg-gray-300">Message</button></div></div></div>
+  </div>
+</section>
+
+<section id="messenger" class="page">
+  <div class="grid md:grid-cols-4 gap-4 h-[calc(100vh-5rem)]">
+    <div class="md:col-span-1 bg-white rounded-xl shadow p-3 overflow-y-auto scroll-hide"><h3 class="font-bold mb-3">Chats</h3><div class="p-2 rounded-lg bg-fblight flex items-center gap-3"><img src="https://i.pravatar.cc/150?img=20" class="w-9 h-9 rounded-full"><div class="text-sm"><div>Anna</div><div class="text-xs text-fbgray">Online</div></div></div></div>
+    <div class="md:col-span-3 bg-white rounded-xl shadow flex flex-col">
+      <div class="p-3 border-b flex items-center gap-3"><img src="https://i.pravatar.cc/150?img=20" class="w-8 h-8 rounded-full"><span class="font-semibold">Anna</span></div>
+      <div id="chatBox" class="flex-1 p-4 overflow-y-auto scroll-hide bg-fblight"><div class="flex justify-start"><div class="bg-white px-3 py-2 rounded-lg max-w-xs">Hi!</div></div></div>
+      <div class="p-2 border-t flex gap-2"><input id="msgInput" placeholder="Message" class="flex-1 bg-fblight rounded-full px-4 py-2 focus:outline-none"><button onclick="sendMessage()" class="bg-fbblue text-white px-4 rounded-full hover:bg-blue-700"><i class="fa fa-paper-plane"></i></button></div>
+    </div>
+  </div>
+</section>
+
+<section id="saved" class="page"><div class="bg-white rounded-xl shadow p-6"><h2 class="text-xl font-bold mb-4"><i class="fa fa-bookmark text-fbblue"></i> Saved Posts</h2><div id="savedList" class="space-y-3 text-fbgray">Nothing saved yet.</div></div></section>
+
+<section id="settings" class="page">
+  <div class="max-w-lg mx-auto bg-white rounded-xl shadow p-6">
+    <h2 class="text-xl font-bold mb-4">Settings & Privacy</h2>
+    <a class="block py-2 border-b hover:bg-gray-100 px-2 rounded">
+      <i class="fa fa-user mr-2"></i>Personal Info
+    </a>
+    <a class="block py-2 border-b hover:bg-gray-100 px-2 rounded">
+      <i class="fa fa-lock mr-2"></i>Privacy
+    </a>
+    <a class="block py-2 border-b hover:bg-gray-100 px-2 rounded">
+      <i class="fa fa-bell mr-2"></i>Notifications
+    </a>
+
+    <!-- ✅ Verification Subscription -->
+    <div class="my-4 p-4 border border-fbblue/30 rounded-lg bg-fblight/50">
+      <h3 class="font-bold text-fbblue flex items-center gap-2">
+        <i class="fa fa-check-circle"></i> Get Verified
+      </h3>
+      <p class="text-sm text-fbgray mt-1">Subscribe to unlock blue badge & exclusive features</p>
+      <div class="mt-3 space-y-2">
+        <label class="flex items-center gap-2 cursor-pointer">
+          <input type="radio" name="verifyPlan" value="monthly" checked>
+          <span>Monthly — ₱99.00/mo</span>
+        </label>
+        <label class="flex items-center gap-2 cursor-pointer">
+          <input type="radio" name="verifyPlan" value="yearly">
+          <span>Yearly — ₱999.00/yr <small class="text-fbgreen">Save 16%</small></span>
+        </label>
+      </div>
+      <button id="subsBtn" onclick="subscribeVerify()" class="w-full mt-3 bg-fbblue text-white py-2 rounded-lg hover:bg-blue-700">
+        Subscribe Now
+      </button>
+      <div id="verifyStatus" class="mt-2 text-sm hidden"></div>
+    </div>
+
+    <a class="block py-2 hover:bg-gray-100 px-2 rounded">
+      <i class="fa fa-question-circle mr-2"></i>Help & Support
+    </a>
+  </div>
+</section>
+</main>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
